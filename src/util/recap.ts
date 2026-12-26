@@ -76,7 +76,7 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 			const colorTable = table(colorData, {
 				columns: { 1: { alignment: 'right' }, 2: { alignment: 'right' }, 3: { alignment: 'right' } },
 				drawHorizontalLine: i => i < 2 || i === colorData.length
-			})
+			}).trim()
 			message += `\n### Clover-Special!\n\`\`\`\n${colorTable}\n\`\`\``
 		}
 	}
