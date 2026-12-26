@@ -72,15 +72,15 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 			.map(x => [
 				x.description,
 				x.count,
-				x.average_rank?.toFixed(2),
-				x.average_points !== null ? x.average_points.toFixed(2) : x.average_time !== null ? millisToTimeStamp(Math.floor(x.average_time), true) : "",
 				x.min_rank !== null ? toRankString(x.min_rank) : "",
 				x.best_points !== null ? (x.best_points + (x.best_time !== null ? ` (${millisToTimeStamp(x.best_time)})` : "")) : x.best_time !== null ? millisToTimeStamp(x.best_time) : "",
+				x.average_rank?.toFixed(2),
+				x.average_points !== null ? x.average_points.toFixed(2) : x.average_time !== null ? millisToTimeStamp(Math.floor(x.average_time), true) : "",
 			])
 		if (colorData.length > 0) {
-			colorData.unshift(["Color", "Count", "Average Rank", "Average Score", "Best Rank", "Best Score"])
+			colorData.unshift(["Color", "Count", "Best Rank", "Best Score", "Average Rank", "Average Score"])
 			const colorTable = table(colorData, {
-				columns: { 1: { alignment: 'right' }, 2: { alignment: 'right' }, 3: { alignment: 'right' }, 4: { alignment: 'right' }, 5: { alignment: 'right' } },
+				columns: { 1: { alignment: 'right' }, 2: { alignment: 'right' }, 3: { alignment: gameType.game_type === 'points' ? 'left' : 'right' }, 4: { alignment: 'right' }, 5: { alignment: 'right' } },
 				drawHorizontalLine: i => i < 2 || i === colorData.length
 			}).trim()
 			message += `\n### Clover-Special!\n\`\`\`\n${colorTable}\n\`\`\``
