@@ -1,145 +1,30 @@
 import { getLogger } from "log4js"
 import SemVer from "./SemVer"
 
-type IsAssignable<P, T> =
-	P extends T ? true : never
-
-type IsObjectAssignable<P> =
-	P extends null ? never : P extends object ? true : never
-
-type AddIfApplicable<A extends Array<any>, P, T, V> =
-	P extends T ? Add<A, T, V> : A
-
-type Add<A extends Array<any>, T, V> = [ ...A, V | ((v: any) => T | null) ]
+type GetIfApplicable<P, T, V> =
+	Extract<P, T> extends never ? [] : [V | ((v: any) => T | null) ]
 
 type ObjectFactory<O> = (raw: Record<string, any> | undefined | null, prefix?: string) => O | null
 
-type AddObjectIfApplicable<A extends Array<any>, O> =
-	O extends null ? A :
-	O extends SemVer ? [ ...A, 'SemVer' | ObjectFactory<O> ] :
-	O extends Date ? [ ...A, 'Date' | ObjectFactory<O> ] :
-	O extends object ? [ ...A,  ObjectFactory<O> ]
-	: A
-
-type AddObject<A extends Array<any>, O> =
-	O extends null ? never :
-	O extends SemVer ? [ ...A, 'SemVer' | ObjectFactory<O> ] :
-	O extends Date ? [ ...A, 'Date' | ObjectFactory<O> ] :
-	[ ...A,  ObjectFactory<O> ]
-
-type AssignableKeysForTypeMap<O, T> = {
-	[K in keyof O]: IsAssignable<O[K], T> extends never ? never : K
-}[keyof O]
-
-type ObjectAssignableKeysForTypeMap<O> = {
-	[K in keyof O]: IsObjectAssignable<O[K]> extends never ? never : K
-}[keyof O]
+type GetObjectIfApplicable<O> =
+	Extract<O, SemVer> extends never
+		? Extract<O, Date> extends never
+			? Extract<O, object> extends never
+				? []
+				: [ObjectFactory<Extract<O, object>>]
+			: ['Date' | ObjectFactory<Extract<O, Date>>]
+		: ['SemVer' | ObjectFactory<Extract<O, SemVer>>]
 
 export type TypeMap<T> = {
-	[K in AssignableKeysForTypeMap<T, string>]:
-	AddIfApplicable<
-		AddObjectIfApplicable<
-			AddIfApplicable<
-				AddIfApplicable<
-					AddIfApplicable<
-						AddIfApplicable<
-							Add<[], string, 'string'>,
-						T[K], number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in AssignableKeysForTypeMap<T, number>]:
-	AddIfApplicable<
-		AddObjectIfApplicable<
-			AddIfApplicable<
-				AddIfApplicable<
-					AddIfApplicable<
-						Add<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in AssignableKeysForTypeMap<T, bigint>]:
-	AddIfApplicable<
-		AddObjectIfApplicable<
-			AddIfApplicable<
-				AddIfApplicable<
-					Add<
-						AddIfApplicable<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						T[K], number, 'number'>,
-					bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in AssignableKeysForTypeMap<T, boolean>]:
-	AddIfApplicable<
-		AddObjectIfApplicable<
-			AddIfApplicable<
-				Add<
-					AddIfApplicable<
-						AddIfApplicable<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						T[K], number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in AssignableKeysForTypeMap<T, symbol>]:
-	AddIfApplicable<
-		AddObjectIfApplicable<
-			Add<
-				AddIfApplicable<
-					AddIfApplicable<
-						AddIfApplicable<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						T[K], number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in ObjectAssignableKeysForTypeMap<T>]:
-	AddIfApplicable<
-		AddObject<
-			AddIfApplicable<
-				AddIfApplicable<
-					AddIfApplicable<
-						AddIfApplicable<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						T[K], number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	T[K], null, 'null'>
-} & {
-	[K in AssignableKeysForTypeMap<T, null>]:
-	Add<
-		AddObjectIfApplicable<
-			AddIfApplicable<
-				AddIfApplicable<
-					AddIfApplicable<
-						AddIfApplicable<
-							AddIfApplicable<[], T[K], string, 'string'>,
-						T[K], number, 'number'>,
-					T[K], bigint, 'bigint'>,
-				T[K], boolean, 'boolean'>,
-			T[K], symbol, 'symbol'>,
-		T[K]>,
-	null, 'null'>
+	[K in keyof T]: [
+		...GetIfApplicable<T[K], string, 'string'>,
+		...GetIfApplicable<T[K], number, 'number'>,
+		...GetIfApplicable<T[K], bigint, 'bigint'>,
+		...GetIfApplicable<T[K], boolean, 'boolean'>,
+		...GetIfApplicable<T[K], symbol, 'symbol'>,
+		...GetObjectIfApplicable<T[K]>,
+		...GetIfApplicable<T[K], null, 'null'>,
+	]
 }
 
 export type Prefix<T, V extends string> = {
