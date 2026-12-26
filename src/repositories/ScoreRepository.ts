@@ -39,6 +39,8 @@ export interface RecapGameTypeOverview {
 
 export interface RecapGameTypeCloverColorOverview extends RecapGameTypeOverview {
 	description: string;
+	best_points: number | null
+	best_time: number | null
 }
 
 const SCORE_TYPE_MAP = Object.freeze(
@@ -214,14 +216,31 @@ export default class ScoreRepository {
 				AVG(score.points) average_points,
 				AVG(score.time_in_millis) average_time,
 				AVG(${RANK_SELECT}) average_rank,
-				MIN(${RANK_SELECT}) min_rank
+				MIN(${RANK_SELECT}) min_rank,
+				MAX(score.points) best_points,
+				(
+					SELECT x.time_in_millis
+					FROM player_scores x
+						JOIN seeds s ON s.id = x.seed_id
+						JOIN weeks w ON w.id = s.week_id
+					WHERE x.player_id = score.player_id
+						AND x.description = score.description
+						AND s.game_type = seed.game_type
+						AND s.practiced = seed.practiced
+						AND CAST(strftime('%Y', w.published_on_unix_millis / 1000, 'unixepoch') AS int) = ?1
+					ORDER BY
+						x.points DESC, 
+						CASE WHEN x.time_in_millis NOT NULL THEN 0 ELSE 1 END,
+						x.time_in_millis ASC
+					LIMIT 1
+				) best_time
 			FROM player_scores score
 				JOIN seeds seed ON seed.id = score.seed_id
 				JOIN weeks week ON week.id = seed.week_id
 			WHERE score.player_id = 7
 				AND score.description NOT NULL
-				AND CAST(strftime('%Y', week.published_on_unix_millis / 1000, 'unixepoch') AS int) = ?
-			GROUP BY seed.game_type, seed.practiced, score.description
+				AND CAST(strftime('%Y', week.published_on_unix_millis / 1000, 'unixepoch') AS int) = ?1
+			GROUP BY seed.game_type, seed.practiced, score.description, score.player_id
 			ORDER BY
 				seed.practiced,
 				seed.game_type,
@@ -319,5 +338,7 @@ export default class ScoreRepository {
 		average_points: [ "number", "null" ],
 		average_time: [ "number", "null" ],
 		min_rank: [ "number", "null" ],
+		best_points: [ "number", "null" ],
+		best_time: [ "number", "null" ],
 	});
 }
