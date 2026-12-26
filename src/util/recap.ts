@@ -47,8 +47,7 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 
 		const bestPerformance = db.scores.getRecapGameTypeBest(player.id, gameType.game_type, gameType.practiced, year);
 		if (bestPerformance !== null) {
-			message += `\n### Your fastest ${gameTypeName} game:\n`;
-				+ `${seeds_channel_url}${bestPerformance.seed.discord_message_id}\n`;
+			message += `\n### Your fastest ${gameTypeName} game:\n`
 			if (bestPerformance.rank !== null) {
 				message += `${toRankString(bestPerformance.rank)} -- `;
 			}
@@ -57,7 +56,7 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 			} else {
 				message += millisToTimeStamp(bestPerformance.time_in_millis);
 			}
-			message += "\n";
+			message += `: ${seeds_channel_url}/${bestPerformance.seed.discord_message_id}\n`;
 			if (bestPerformance.description?.trim()) {
 				message += `You said “${bestPerformance.description}”\n`;
 			}
