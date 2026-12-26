@@ -37,8 +37,7 @@ export function mapTo<T>(raw: Record<string, any> | undefined | null, typeMap: T
 		return null
 
 	let result = {} as Record<keyof TypeMap<T>, any>
-	let k: keyof TypeMap<T>
-	for (k in typeMap) {
+	for (let k in typeMap) {
 		const value = raw[prefix + (k as string)]
 		const valueType = value === null ? 'null' : typeof value
 		if ((typeMap[k] as any[]).includes(valueType)) {

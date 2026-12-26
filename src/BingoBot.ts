@@ -32,7 +32,7 @@ export default class BingoBot {
 			const auth = new AppTokenAuthProvider(this.config.twitch.clientId, this.config.twitch.clientSecret);
 			const twitchClient = new ApiClient({authProvider: auth, });
 
-			const announcementChannel = (await this.client.channels.fetch(this.config.twitchBingoStreamsChannel));
+			const announcementChannel = await this.client.channels.fetch(this.config.twitchBingoStreamsChannel);
 			const logChannel = this.config.logChannel ? await this.client.channels.fetch(this.config.logChannel) : undefined;
 			const errorLogChannel = this.config.errorLogChannel ? await this.client.channels.fetch(this.config.errorLogChannel) : undefined;
 			const interactionLogChannel = this.config.interactionLogChannel ? await this.client.channels.fetch(this.config.interactionLogChannel) : undefined;
