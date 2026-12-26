@@ -22,8 +22,7 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 		+ `- You played **${overview.seeds}** weekly seeds!\n`
 		+ `- You participated in **${overview.weeks}** weeks!\n`;
 	if (overview.min_rank !== null) {
-		const rank_last_digit = overview.min_rank % 10;
-		message += `- You became ${overview.min_rank}${rank_last_digit == 1 ? 'st' : rank_last_digit == 2 ? 'nd' : rank_last_digit == 3 ? 'rd' : 'th'} place!\n`;
+		message += `- You placed ${toRankString(overview.min_rank)}!\n`;
 	}
 
 	const gameTypeOverview = db.scores.getRecapGameTypeOverview(player.id, year);
@@ -42,14 +41,16 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 		if (gameType.average_rank !== null) {
 			message += `- Your average rank was ${gameType.average_rank.toFixed(2)}\n`;
 		}
+		if (gameType.min_rank !== null) {
+			message += `- You placed ${toRankString(gameType.min_rank)}!\n`;
+		}
 
 		const bestPerformance = db.scores.getRecapGameTypeBest(player.id, gameType.game_type, gameType.practiced, year);
 		if (bestPerformance !== null) {
 			message += `\n### Your fastest ${gameTypeName} game:\n`;
 				+ `${seeds_channel_url}${bestPerformance.seed.discord_message_id}\n`;
 			if (bestPerformance.rank !== null) {
-				const rank_last_digit = bestPerformance.rank % 10;
-				message += `${bestPerformance.rank}${rank_last_digit == 1 ? 'st' : rank_last_digit == 2 ? 'nd' : rank_last_digit == 3 ? 'rd' : 'th'} place -- `;
+				message += `${toRankString(bestPerformance.rank)} -- `;
 			}
 			if (bestPerformance.points !== null) {
 				message += `${bestPerformance.points} points${bestPerformance.time_in_millis !== null ? ` (${millisToTimeStamp(bestPerformance.time_in_millis)})` : ""}`;
@@ -84,4 +85,10 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 	message += "\n-# You may use `/recap` on the NeunEinser discord server to share your recap."
 
 	return { result: message }
+}
+
+function toRankString(rank: number): string {
+	const rank_last_digit = rank % 10;
+
+	return  `${rank}${rank_last_digit == 1 ? 'st' : rank_last_digit == 2 ? 'nd' : rank_last_digit == 3 ? 'rd' : 'th'}`
 }

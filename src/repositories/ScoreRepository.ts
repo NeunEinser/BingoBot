@@ -34,6 +34,7 @@ export interface RecapGameTypeOverview {
 	average_points: number | null;
 	average_time: number | null;
 	average_rank: number | null;
+	min_rank: number | null;
 }
 
 export interface RecapGameTypeCloverColorOverview extends RecapGameTypeOverview {
@@ -186,7 +187,8 @@ export default class ScoreRepository {
 				COUNT(*) count,
 				AVG(score.points) average_points,
 				AVG(score.time_in_millis) average_time,
-				AVG(${RANK_SELECT}) average_rank
+				AVG(${RANK_SELECT}) average_rank,
+				MIN(${RANK_SELECT}) min_rank
 			FROM player_scores score
 				JOIN seeds seed ON seed.id = score.seed_id
 				JOIN weeks week ON week.id = seed.week_id
@@ -211,7 +213,8 @@ export default class ScoreRepository {
 				COUNT(*) count,
 				AVG(score.points) average_points,
 				AVG(score.time_in_millis) average_time,
-				AVG(${RANK_SELECT}) average_rank
+				AVG(${RANK_SELECT}) average_rank,
+				MIN(${RANK_SELECT}) min_rank
 			FROM player_scores score
 				JOIN seeds seed ON seed.id = score.seed_id
 				JOIN weeks week ON week.id = seed.week_id
@@ -305,6 +308,7 @@ export default class ScoreRepository {
 		average_rank: [ "number", "null" ],
 		average_points: [ "number", "null" ],
 		average_time: [ "number", "null" ],
+		min_rank: [ "number", "null" ],
 	});
 	public static mapRecapGameTypeCloverColorOverview = createMapper<RecapGameTypeCloverColorOverview>({
 		game_type: [ gameTypeFromInt ],
@@ -314,5 +318,6 @@ export default class ScoreRepository {
 		average_rank: [ "number", "null" ],
 		average_points: [ "number", "null" ],
 		average_time: [ "number", "null" ],
+		min_rank: [ "number", "null" ],
 	});
 }
