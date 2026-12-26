@@ -10,7 +10,11 @@ export function getRecap(db: Database, seeds_channel_url: string, discord_id: st
 	}
 
 	const date = new Date();
-	date.setDate(date.getDate() + 7);
+	let daysUntilFriday = 5 - date.getDay();
+	if (daysUntilFriday === -1) {
+		daysUntilFriday = 6;
+	}
+	date.setDate(date.getDate() + daysUntilFriday);
 	const year = date.getUTCFullYear() - 1;
 	const overview = db.scores.getRecapOverview(player.id, year);
 
